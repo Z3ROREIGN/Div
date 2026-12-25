@@ -1,7 +1,7 @@
 {
-  "name": "discord-multi-sender",
+  "name": "chroma-xit",
   "version": "1.0.0",
-  "main": "server.js",
+  "type": "module",
   "dependencies": {
     "express": "^4.18.2",
     "discord.js": "^14.14.1",
