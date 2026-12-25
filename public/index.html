@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Discord Multi-Sender</title>
+  <style>
+    /* ============ RESET & BASE ============ */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #1a1a2e;
+      color: #e0e0e0;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    /* ============ CONTAINER ============ */
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      text-align: center;
+      color: #7c5cbf;
+      margin-bottom: 10px;
+      font-size: 2rem;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #888;
+      margin-bottom: 30px;
+      font-size: 0.9rem;
+    }
+
+    /* ============ CARDS ============ */
+    .card {
+      background: #16213e;
+      border-radius: 12px;
+      padding: 25px;
+      margin-bottom: 20px;
+      border: 1px solid #2a2a4a;
+    }
+
+    .card h2 {
+      color: #7c5cbf;
+      margin-bottom: 15px;
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ============ INPUTS ============ */
+    label {
+      display: block;
+      color: #aaa;
+      margin-bottom: 5px;
+      font-size: 0.85rem;
+      margin-top: 12px;
+    }
+
+    input[type="text"], textarea {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #3a3a5c;
+      background: #0f1629;
+      color: #e0e0e0;
+      font-size: 0.95rem;
+      resize: vertical;
+      transition: border-color 0.3s;
+    }
+
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: #7c5cbf;
+    }
+
+    textarea { min-height: 80px; font-family: monospace; }
+
+    .tokens-area {
+      min-height: 150px;
+      font-size: 0.8rem;
+    }
+
+    /* ============ BOTÕES ============ */
+    .btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: #7c5cbf;
+      color: white;
+    }
+    .btn-primary:hover { background: #6a4bab; }
+
+    .btn-success {
+      background: #28a745;
+      color: white;
+    }
+    .btn-success:hover { background: #218838; }
+
+    .btn-warning {
+      background: #e67e22;
+      color: white;
+    }
+    .btn-warning:hover { background: #cf6d17; }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    /* ============ CONTADOR ============ */
+    .counter {
+      background: #0f1629;
+      padding: 8px 16px;
+      border-radius: 8px;
+      display: inline-block;
+      color: #7c5cbf;
+      font-weight: bold;
+      margin-top: 8px;
+    }
+
+    /* ============ LOG/RESULTADOS ============ */
+    .log-area {
+      background: #0a0e1a;
+      border-radius: 8px;
+      padding: 15px;
+      max-height: 400px;
+      overflow-y: auto;
+      font-family: 'Courier New', monospace;
+      font-size: 0.8rem;
+      line-height: 1.6;
+    }
+
+    .log-area .success { color: #28a745; }
+    .log-area .error { color: #dc3545; }
+    .log-area .info { color: #17a2b8; }
+    .log-area .warn { color: #ffc107; }
+
+    /* ============ LOADING ============ */
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid #2a2a4a;
+      border-top: 4px solid #7c5cbf;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 10px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* ============ PROGRESSO ============ */
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #2a2a4a;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 10px;
+      display: none;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: #7c5cbf;
+      width: 0%;
+      transition: width 0.3s;
+    }
+
+    /* ============ INFO BOX ============ */
+    .info-box {
+      background: #1a1a3e;
+      border-left: 4px solid #7c5cbf;
+      padding: 12px 16px;
+      border-radius: 0 8px 8px 0;
+      margin-top: 15px;
+      font-size: 0.85rem;
+      color: #aaa;
+    }
+
+    /* ============ RESPONSIVE ============ */
+    @media (max-width: 600px) {
+      .btn-group { flex-direction: column; }
+      .btn { width: 100%; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>🤖 Discord Multi-Sender</h1>
+  <p class="subtitle">Envie mensagens em massa usando múltiplos tokens de usuário</p>
+
+  <!-- ============ TOKENS ============ -->
+  <div class="card">
+    <h2>🔑 Tokens de Usuários</h2>
+    <label>Cole os tokens (um por linha):</label>
+    <textarea id="tokens" class="tokens-area"
+      placeholder="token_token1_aqui&#10;token_token2_aqui&#10;token_token3_aqui&#10;..."></textarea>
+    <div class="counter">Tokens: <span id="tokenCount">0</span></div>
+  </div>
+
+  <!-- ============ SERVIDOR ============ -->
+  <div class="card">
+    <h2>🖥️ Servidor Discord</h2>
+    <label>ID do Servidor (Guild ID):</label>
+    <input type="text" id="guildId" placeholder="Ex: 123456789012345678" />
+  </div>
+
+  <!-- ============ DM ============ -->
+  <div class="card">
+    <h2>📩 Mensagem de DM (Privada)</h2>
+    <label>Texto a enviar no privado de cada usuário:</label>
+    <textarea id="dmMessage"
+      placeholder="Olá! Esta é uma mensagem enviada em massa..."></textarea>
+    <div class="info-box">
+      ⚠️ A DM será enviada para o usuário dono de cada token (ou seja, cada token
+      mandará a mensagem para o perfil dele mesmo ou para o usuário identificado pelo token).
+    </div>
+  </div>
+
+  <!-- ============ CANAIS ============ -->
+  <div class="card">
+    <h2>📢 Mensagem nos Canais de Texto</h2>
+    <label>ID dos Canais (um por linha):</label>
+    <textarea id="channelIds"
+      placeholder="123456789012345678&#10;987654321098765432"></textarea>
+    <label style="margin-top:15px;">Texto a enviar nos canais:</label>
+    <textarea id="channelMessage"
+      placeholder="Mensagem enviada nos canais selecionados..."></textarea>
+  </div>
+
+  <!-- ============ AÇÕES ============ -->
+  <div class="card">
+    <div class="btn-group">
+      <button class="btn btn-warning" onclick="validateTokens()">
+        🔍 Validar Tokens
+      </button>
+      <button class="btn btn-success" onclick="sendMessages()">
+        🚀 Enviar Mensagens
+      </button>
+      <button class="btn btn-primary" onclick="clearLog()">
+        🗑️ Limpar Log
+      </button>
+    </div>
+
+    <div class="progress-bar" id="progressBar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+      <p id="loadingText">Processando...</p>
+    </div>
+  </div>
+
+  <!-- ============ LOG ============ -->
+  <div class="card">
+    <h2>
